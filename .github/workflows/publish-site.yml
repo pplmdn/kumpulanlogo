@@ -1,0 +1,28 @@
+name: Publish site kumpulanlogo
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak paket situs
+        run: |
+          set -e
+          ls -lh site-part*.zip
+          for z in site-part*.zip; do unzip -o -q "$z"; done
+          rm -f site-part*.zip
+          test -f index.html
+          test -f CNAME
+          test -f sitemap.xml
+          test -f robots.txt
+          ls logo | wc -l
+      - name: Commit hasil publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish situs SEO kumpulanlogo (halaman tiap logo, sitemap, robots)" || echo "tidak ada perubahan"
+          git push
